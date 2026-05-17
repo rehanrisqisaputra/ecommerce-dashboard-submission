@@ -27,6 +27,11 @@ st.write(
     "dan segmentasi pelanggan berdasarkan RFM Analysis."
 )
 
+st.caption(
+    "Catatan: Total nilai transaksi dihitung dari price + freight_value, "
+    "sehingga mencakup harga produk dan biaya pengiriman."
+)
+
 min_date = main_df["order_purchase_timestamp"].min().date()
 max_date = main_df["order_purchase_timestamp"].max().date()
 
@@ -49,14 +54,14 @@ else:
     filtered_df = main_df.copy()
 
 total_orders = filtered_df["order_id"].nunique()
-total_revenue = filtered_df["revenue"].sum()
+total_transaction_value = filtered_df["revenue"].sum()
 total_customers = filtered_df["customer_unique_id"].nunique()
-avg_order_value = total_revenue / total_orders if total_orders > 0 else 0
+avg_order_value = total_transaction_value / total_orders if total_orders > 0 else 0
 
 col1, col2, col3, col4 = st.columns(4)
 
 col1.metric("Total Orders", f"{total_orders:,}")
-col2.metric("Total Revenue", f"R$ {total_revenue:,.2f}")
+col2.metric("Total Nilai Transaksi", f"R$ {total_transaction_value:,.2f}")
 col3.metric("Total Customers", f"{total_customers:,}")
 col4.metric("Average Order Value", f"R$ {avg_order_value:,.2f}")
 
@@ -80,42 +85,42 @@ ax.set_ylabel("Jumlah Pesanan")
 ax.tick_params(axis="x", rotation=45)
 st.pyplot(fig)
 
-st.subheader("Tren Total Pendapatan Bulanan")
+st.subheader("Tren Total Nilai Transaksi Bulanan")
 
-monthly_revenue_df = (
+monthly_transaction_df = (
     filtered_df.groupby("order_month")
-    .agg(total_revenue=("revenue", "sum"))
+    .agg(total_transaction_value=("revenue", "sum"))
     .reset_index()
     .sort_values("order_month")
 )
 
 fig, ax = plt.subplots(figsize=(12, 5))
 ax.plot(
-    monthly_revenue_df["order_month"],
-    monthly_revenue_df["total_revenue"],
+    monthly_transaction_df["order_month"],
+    monthly_transaction_df["total_transaction_value"],
     marker="o"
 )
 ax.set_xlabel("Bulan")
-ax.set_ylabel("Total Pendapatan")
+ax.set_ylabel("Total Nilai Transaksi")
 ax.tick_params(axis="x", rotation=45)
 st.pyplot(fig)
 
-st.subheader("Top 10 Kategori Produk Berdasarkan Pendapatan")
+st.subheader("Top 10 Kategori Produk Berdasarkan Total Nilai Transaksi")
 
-top_revenue_category_df = (
+top_transaction_category_df = (
     filtered_df.groupby("product_category_name_english")
-    .agg(total_revenue=("revenue", "sum"))
+    .agg(total_transaction_value=("revenue", "sum"))
     .reset_index()
-    .sort_values("total_revenue", ascending=False)
+    .sort_values("total_transaction_value", ascending=False)
     .head(10)
 )
 
 fig, ax = plt.subplots(figsize=(12, 6))
 ax.barh(
-    top_revenue_category_df["product_category_name_english"],
-    top_revenue_category_df["total_revenue"]
+    top_transaction_category_df["product_category_name_english"],
+    top_transaction_category_df["total_transaction_value"]
 )
-ax.set_xlabel("Total Pendapatan")
+ax.set_xlabel("Total Nilai Transaksi")
 ax.set_ylabel("Kategori Produk")
 ax.invert_yaxis()
 st.pyplot(fig)
